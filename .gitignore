@@ -1,0 +1,17 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env (SITE_PASSWORD 등)
+.env*.local
+.env
+
+# misc
+.DS_Store
+npm-debug.log*
+.vercel

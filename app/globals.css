@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+/* ── 우주 테마 ─────────────────────────────────── */
+:root {
+  color-scheme: dark;
+  --bg: #03040c;
+  --sidebar: rgba(6, 8, 22, 0.72);
+  --surface: rgba(12, 15, 38, 0.62); /* 차트 검증 기준 표면 ≈ #0c0f26 */
+  --surface-solid: #0c0f26;
+  --surface-2: rgba(255, 255, 255, 0.05);
+  --line: rgba(170, 190, 255, 0.11);
+  --text: #eef1ff;
+  --text-2: #b4bbdc;
+  --muted: #7a82a8;
+
+  /* UI 강조색 (데이터 색 아님): 별빛 시안 + 성운 보라 */
+  --accent: #7ce7ff;
+  --accent-ink: #04121c;
+  --violet: #a78bfa;
+
+  /* 데이터 카테고리 색: 우주 표면(#0c0f26) 대비 전체 쌍 검증 통과 */
+  --c-savings: #2a9fe0;
+  --c-growth: #e8407a;
+  --c-dividend: #c97a12;
+  --c-safe: #7d6cf5;
+  --c-neutral: #454b78;
+
+  /* 등락 (한국식: 상승 빨강 ▲ / 하락 파랑 ▼) */
+  --up: #ff6b88;
+  --down: #63b3ff;
+
+  /* KPI 강조 숫자: 별빛 · 성운 · 태양 */
+  --neon-cyan: #8af3ff;
+  --neon-pink: #ff7ad9;
+  --neon-amber: #ffcf6b;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-violet: var(--violet);
+  --color-savings: var(--c-savings);
+  --color-growth: var(--c-growth);
+  --color-dividend: var(--c-dividend);
+  --color-safe: var(--c-safe);
+  --color-neutral: var(--c-neutral);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-neon-cyan: var(--neon-cyan);
+  --color-neon-pink: var(--neon-pink);
+  --color-neon-amber: var(--neon-amber);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-brand: "Orbitron", "Space Grotesk", system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+}
+body {
+  background: var(--bg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* ── 우주 배경 ── */
+.space-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 120%, #0b1033 0%, transparent 60%),
+    linear-gradient(180deg, #05061a 0%, #03040c 55%, #04061a 100%);
+}
+.nebula {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(28% 32% at 22% 18%, rgba(124, 92, 255, 0.32), transparent 70%),
+    radial-gradient(24% 28% at 70% 12%, rgba(255, 92, 196, 0.16), transparent 70%),
+    radial-gradient(30% 30% at 82% 62%, rgba(56, 189, 248, 0.16), transparent 72%),
+    radial-gradient(34% 24% at 30% 78%, rgba(99, 102, 241, 0.18), transparent 72%);
+  filter: blur(18px);
+  animation: nebula-drift 60s ease-in-out infinite alternate;
+}
+@keyframes nebula-drift {
+  to {
+    transform: translate3d(2%, -2%, 0) scale(1.05);
+  }
+}
+.star-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2400px;
+  height: 3200px;
+  animation: star-rise linear infinite;
+}
+.star-layer span,
+.star-twinkle span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.star-sm {
+  animation-duration: 240s;
+}
+.star-sm span {
+  width: 1px;
+  height: 1px;
+}
+.star-md {
+  animation-duration: 160s;
+}
+.star-md span {
+  width: 1.6px;
+  height: 1.6px;
+}
+.star-lg {
+  animation-duration: 110s;
+}
+.star-lg span {
+  width: 2.4px;
+  height: 2.4px;
+  filter: drop-shadow(0 0 3px rgba(190, 220, 255, 0.9));
+}
+@keyframes star-rise {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -1600px, 0);
+  }
+}
+.star-twinkle {
+  position: absolute;
+  inset: 0;
+  animation: twinkle 4.5s ease-in-out infinite alternate;
+}
+.star-twinkle span {
+  width: 2px;
+  height: 2px;
+  filter: drop-shadow(0 0 4px #fff);
+}
+@keyframes twinkle {
+  0% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 고리 행성 (오른쪽 아래) */
+.planet-wrap {
+  position: absolute;
+  right: -90px;
+  bottom: -110px;
+  width: 420px;
+  height: 420px;
+  opacity: 0.85;
+}
+.planet {
+  position: absolute;
+  inset: 60px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.35), transparent 30%),
+    radial-gradient(circle at 35% 30%, #8b7bff 0%, #4c3fc7 38%, #1d1a5a 70%, #0a0a26 100%);
+  box-shadow:
+    inset -30px -40px 80px rgba(0, 0, 0, 0.65),
+    0 0 80px rgba(124, 92, 255, 0.35);
+}
+.planet-ring {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 50%;
+  height: 120px;
+  margin-top: -60px;
+  border-radius: 50%;
+  border: 2px solid rgba(124, 231, 255, 0.35);
+  box-shadow:
+    0 0 18px rgba(124, 231, 255, 0.25),
+    inset 0 0 18px rgba(124, 231, 255, 0.15);
+  transform: rotate(-18deg);
+}
+
+/* 유성 */
+.shooting-star {
+  position: absolute;
+  width: 140px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(124, 231, 255, 0.4) 40%, transparent);
+  filter: drop-shadow(0 0 6px rgba(124, 231, 255, 0.8));
+  opacity: 0;
+  transform: rotate(-28deg);
+}
+.shooting-star.s1 {
+  top: 12%;
+  left: 78%;
+  animation: shoot 9s ease-in 3s infinite;
+}
+.shooting-star.s2 {
+  top: 38%;
+  left: 96%;
+  animation: shoot 13s ease-in 8s infinite;
+}
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: rotate(-28deg) translateX(0);
+  }
+  3% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 0;
+    transform: rotate(-28deg) translateX(-620px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-28deg) translateX(-620px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-layer,
+  .star-twinkle,
+  .nebula,
+  .shooting-star {
+    animation: none !important;
+  }
+}
+
+@layer components {
+  .card {
+    @apply relative rounded-2xl border border-line bg-surface backdrop-blur-xl;
+    box-shadow:
+      0 20px 50px -20px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .card-pad {
+    @apply p-4 sm:p-5;
+  }
+  .card-title {
+    @apply text-sm font-bold text-fg;
+  }
+  .label {
+    @apply text-xs font-medium text-muted;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    @apply font-semibold tracking-tight;
+  }
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-brand {
+    font-family: var(--font-brand);
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, var(--accent), var(--violet) 60%, #ff9ad9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-white/[0.04] px-3 py-2 text-sm text-fg outline-none transition placeholder:text-muted focus:border-accent/70 focus:bg-white/[0.07] focus:shadow-[0_0_0_3px_rgba(124,231,255,0.12)];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white/[0.04] px-3.5 py-2 text-sm font-semibold text-fg transition hover:border-accent/40 hover:bg-white/[0.08] disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-sm font-bold text-accent-ink transition hover:brightness-110 disabled:opacity-40;
+    background: linear-gradient(100deg, var(--accent), #a5b4fc 55%, var(--violet));
+    box-shadow: 0 0 24px -6px rgba(124, 231, 255, 0.7);
+  }
+  .btn-view {
+    @apply inline-flex items-center justify-center rounded-md px-3 py-1 text-[11px] font-extrabold tracking-wide text-accent-ink transition hover:brightness-110;
+    background: linear-gradient(100deg, var(--accent), #a5b4fc);
+  }
+  .glow-text {
+    text-shadow: 0 0 22px currentColor;
+  }
+  /* 부족분 표시용 사선 텍스처 (색 외 보조 부호화) */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, var(--c-neutral) 0 2px, transparent 2px 7px);
+  }
+  /* 관리자형 표 */
+  .table-admin {
+    @apply w-full text-sm;
+  }
+  .table-admin thead th {
+    @apply bg-white/[0.04] px-3 py-2.5 text-center text-xs font-semibold text-fg-2;
+  }
+  .table-admin tbody td {
+    @apply border-b border-line px-3 py-2.5 text-center;
+  }
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+  width: 100%;
+}
+input[type="month"],
+input[type="date"] {
+  color-scheme: dark;
+}
+::selection {
+  background: rgba(124, 231, 255, 0.3);
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(170, 190, 255, 0.15);
+  border-radius: 8px;
+}

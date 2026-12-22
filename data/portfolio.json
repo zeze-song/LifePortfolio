@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "updatedAt": "",
+  "profile": {
+    "name": "나",
+    "monthlyIncome": 0,
+    "monthlyExpense": 0
+  },
+  "savings": {
+    "installments": [],
+    "emergency": {
+      "name": "비상금 통장",
+      "balance": 0,
+      "rate": 0,
+      "targetMonths": 6
+    },
+    "subscription": {
+      "name": "주택청약종합저축",
+      "monthly": 0,
+      "paidCount": 0,
+      "balance": 0,
+      "startDate": ""
+    }
+  },
+  "investing": {
+    "usdkrw": 1400,
+    "avgBuyRate": 0,
+    "accounts": [],
+    "holdings": []
+  },
+  "home": {
+    "type": "전세",
+    "region": "",
+    "targetPrice": 0,
+    "targetDate": "",
+    "seedAccountIds": ["housing-sub"],
+    "extraSeed": 0,
+    "loan": {
+      "rate": 3.8,
+      "years": 2,
+      "annualIncome": 0,
+      "existingAnnualDebtPayment": 0,
+      "ltv": 80,
+      "dsr": 40,
+      "cap": 200000000
+    },
+    "timeline": []
+  },
+  "history": []
+}
