@@ -9,10 +9,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ssongseung/zeze-playground.git"
+    "url": "git+https://github.com/zeze-song/LifePortfolio.git"
   },
   "bugs": {
-    "url": "https://github.com/ssongseung/zeze-playground/issues"
+    "url": "https://github.com/zeze-song/LifePortfolio/issues"
   },
   "dependencies": {
     "next": "^16.5.3",

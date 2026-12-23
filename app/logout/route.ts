@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AUTH_COOKIE } from "@/lib/auth";
+import { SESSION_COOKIE } from "@/lib/session";
 
 export function GET(request: NextRequest) {
-  const res = NextResponse.redirect(new URL("/login", request.url));
-  res.cookies.delete(AUTH_COOKIE);
+  const res = NextResponse.redirect(new URL("/login?bye=1", request.url));
+  res.cookies.delete(SESSION_COOKIE);
   return res;
 }

@@ -425,8 +425,8 @@ export default function RecordPage() {
 
         <Card title="데이터 관리" id="data" className="scroll-mt-20">
           <p className="text-sm leading-relaxed text-fg-2">
-            데이터는 이 브라우저(localStorage)에 저장돼요. 다른 기기에서 보려면 JSON으로 내보낸 뒤 불러오거나, 내보낸 파일로 <code className="rounded bg-surface-2 px-1">data/portfolio.json</code>을 교체해
-            기본값으로 배포하세요.
+            데이터는 로그인한 Google 계정의 드라이브에 <code className="rounded bg-surface-2 px-1">LifePortfolio.json</code>으로 자동 저장돼요. 같은 계정으로 로그인하면 어느
+            기기에서든 같은 데이터를 볼 수 있어요. JSON 내보내기로 따로 백업해 둘 수도 있어요.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="btn" onClick={exportJson}>
@@ -439,9 +439,8 @@ export default function RecordPage() {
             <button
               className="btn text-up"
               onClick={() => {
-                if (!confirm("입력한 모든 데이터와 월별 기록을 지울까요? 되돌릴 수 없어요.")) return;
-                reset();
-                location.reload();
+                if (!confirm("입력한 모든 데이터와 월별 기록을 지울까요? Google Drive의 파일도 빈 데이터로 바뀌어요. 되돌릴 수 없어요.")) return;
+                reset().finally(() => location.reload());
               }}
             >
               전체 초기화

@@ -25,8 +25,12 @@ npm run build && npm start
 
 ## 데이터
 
-- 기본값은 `data/portfolio.json`(빈 데이터). 화면에서 입력한 값은 브라우저 localStorage(`life-portfolio.v2`)에 저장됩니다.
-- 다른 기기와 맞추려면 `/record`에서 JSON을 내보내 `data/portfolio.json`을 교체하거나 불러오기 하세요.
+- 데이터의 원본은 **로그인한 사용자의 Google Drive**에 있는 `LifePortfolio.json`입니다. 서버에는 데이터를 저장하지 않습니다.
+  - 처음 로그인하면 `data/portfolio.json`(빈 템플릿)으로 파일을 만듭니다. 드라이브 도입 전 이 브라우저에 입력한 데이터(`life-portfolio.v2`)가 있으면 그걸로 만듭니다.
+  - 화면에서 수정하면 1.5초 뒤 자동 저장, 탭을 닫거나 숨길 때도 바로 저장합니다. 탭으로 돌아오면 다른 기기에서 바꾼 내용을 가져옵니다.
+  - 브라우저 localStorage(`life-portfolio.v3:<Google 계정 ID>`)는 계정별 캐시입니다. 오프라인일 때 바뀐 내용을 보관했다가 연결되면 올립니다.
+  - 두 기기에서 동시에 바꿔 충돌하면 화면 위 안내에서 어느 쪽을 남길지 고릅니다.
+- `/record`의 JSON 내보내기/불러오기로 따로 백업·복원할 수 있습니다.
 - 환율(USD/KRW)은 `/api/fx`가 open.er-api.com에서 받아 1시간 캐시, 실패 시 마지막 기록 환율을 씁니다.
 - **시세 자동 갱신**: 앱을 열 때 · 종목이 바뀔 때 · 1시간마다 보유 종목 현재가를 자동으로 채웁니다(`/api/quotes`).
   - 미국: [Finnhub](https://finnhub.io) 현재가 (무료 요금제)
@@ -44,28 +48,46 @@ DATA_GO_KR_KEY=...    # 공공데이터포털 "일반 인증키"
 
 공공데이터는 [금융위원회_주식시세정보](https://www.data.go.kr/data/15094808/openapi.do)와 [금융위원회_증권상품시세정보](https://www.data.go.kr/data/15094806/openapi.do) **둘 다** 활용신청해야 합니다.
 
-## 로그인
+## 로그인 (Google)
 
-첫 화면은 로그인 페이지이고, 로그인해야 대시보드에 들어갈 수 있습니다(`proxy.ts`).
-계정은 환경변수로만 설정합니다 — 코드에는 아이디·비밀번호가 없습니다.
+첫 화면은 로그인 페이지이고, Google로 로그인해야 대시보드에 들어갈 수 있습니다(`proxy.ts`).
+권한은 `drive.file`만 요청하므로 앱은 **자기가 만든 파일만** 볼 수 있고, 사용자의 다른 드라이브 파일에는 접근하지 않습니다.
+
+### Google Cloud 설정
+
+1. [Google Cloud Console](https://console.cloud.google.com/)에서 프로젝트를 만들고 **API 및 서비스 → 라이브러리 → Google Drive API**를 사용 설정합니다.
+2. **OAuth 동의 화면**: 앱 이름·지원 이메일을 넣고, 범위에 `openid`, `email`, `profile`, `.../auth/drive.file`을 추가합니다.
+   - "테스트" 상태에서는 테스트 사용자로 등록한 계정(최대 100명)만 로그인할 수 있습니다. 누구나 쓰게 하려면 "프로덕션"으로 게시하세요.
+3. **사용자 인증 정보 → OAuth 클라이언트 ID**(웹 애플리케이션)를 만들고 **승인된 리디렉션 URI**에 다음을 추가합니다.
+   - `http://localhost:3000/auth/callback`
+   - `https://<배포 도메인>/auth/callback`
+
+### 환경변수 (`.env.local`, Vercel 환경변수)
 
 ```bash
-# .env.local (Git에 올라가지 않음)
-AUTH_ID=아이디
-AUTH_PASSWORD=비밀번호
+GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=...
+SESSION_SECRET=...        # openssl rand -base64 32
+ALLOWED_EMAILS=           # (선택) a@gmail.com,b@gmail.com — 비우면 모든 계정 허용
+APP_URL=                  # (선택) 프록시 뒤라 요청 주소가 다를 때만
 ```
 
-Vercel 배포 시에는 프로젝트 Settings → Environment Variables에 같은 값을 넣으세요. 값이 없으면 아무도 로그인할 수 없습니다.
-로그인은 30일 유지되고, 사이드바의 "로그아웃"으로 해제합니다.
+세션은 서버 DB 없이 AES-GCM으로 암호화한 httpOnly 쿠키(`lp_session`)에 들어 있고 30일 유지됩니다.
+Google 액세스 토큰은 서버(`/api/drive`)에서만 쓰고 만료되면 자동으로 갱신하므로 브라우저 코드에는 노출되지 않습니다.
+`SESSION_SECRET`을 바꾸면 모든 사용자가 다시 로그인해야 합니다.
 
 ## 구조
 
 ```
 app/(dash)/        개요·저축·투자·집·기록 페이지 (공통 KPI + 탭 레이아웃)
-app/login/         아이디·비밀번호 로그인 (server action, httpOnly 쿠키)
+app/login/         Google 로그인 화면
+app/auth/          Google OAuth 시작(/auth/google)·콜백(/auth/callback)
+app/api/drive/     로그인한 사용자의 Google Drive LifePortfolio.json 읽기/쓰기
 app/api/fx/        환율 API
-components/        AppShell, 공통 UI, 차트(Recharts)
+components/        AppShell, 공통 UI, 동기화 상태(SyncStatus), 차트(Recharts)
 lib/calc.ts        모든 계산: 적금 만기, 비상금, 수익률·환율효과, 대출 시뮬레이션
-lib/store.tsx      상태 + localStorage 저장
+lib/session.ts     암호화 세션 쿠키
+lib/server/google.ts  Google OAuth · Drive API
+lib/store.tsx      상태 + Google Drive 동기화(localStorage 캐시)
 lib/types.ts       portfolio.json 스키마
 ```

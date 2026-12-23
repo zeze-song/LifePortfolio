@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PortfolioProvider, usePortfolio } from "@/lib/store";
+import type { SessionUser } from "@/lib/session";
+import { SyncBanner, SyncMenu } from "./SyncStatus";
+import { Dropdown } from "./Dropdown";
 import { buildAlerts } from "@/lib/calc";
 import { SpaceBackdrop } from "./SpaceBackdrop";
 import { IconBell, IconChart, IconChevron, IconDashboard, IconDownload, IconEdit, IconHouse, IconLogout, IconMenu, IconPiggy, IconSearch } from "./icons";
@@ -22,9 +25,9 @@ export const NAV: NavItem[] = [
 
 const GROUP_OF: Record<string, string> = { "/": "MAIN", "/savings": "MAIN", "/investing": "MAIN", "/home": "MAIN", "/record": "DATA" };
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+export default function AppShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
   return (
-    <PortfolioProvider>
+    <PortfolioProvider user={user}>
       <Shell>{children}</Shell>
     </PortfolioProvider>
   );
@@ -106,6 +109,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                 {GROUP_OF[pathname] ?? "MAIN"} <IconChevron className="size-3 text-muted" /> <span className="text-fg">{current.label}</span>
               </p>
             </div>
+            <SyncBanner />
             {hydrated ? children : <div className="h-[70vh] animate-pulse rounded-xl bg-white/[0.04]" />}
           </main>
         </div>
@@ -156,12 +160,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
             </ul>
           </div>
         </Dropdown>
-        <div className="flex items-center gap-2 pl-1">
-          <span className="grid size-7 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#c4f4ff,#7ce7ff_45%,#6d5dfc)] text-xs font-black text-accent-ink shadow-[0_0_12px_rgba(124,231,255,0.5)]" aria-hidden>
-            {portfolio.profile.name.slice(0, 1)}
-          </span>
-          <span className="hidden text-sm font-bold sm:inline">{portfolio.profile.name}</span>
-        </div>
+        <SyncMenu />
       </div>
     </header>
   );
@@ -170,30 +169,6 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 export function LevelDot({ level }: { level: "높음" | "보통" | "낮음" }) {
   const c = level === "높음" ? "var(--neon-pink)" : level === "보통" ? "var(--neon-amber)" : "var(--neon-cyan)";
   return <span className="size-2 shrink-0 rounded-full" style={{ background: c, boxShadow: `0 0 8px ${c}` }} aria-label={`중요도 ${level}`} />;
-}
-
-function Dropdown({ button, children }: { button: (toggle: () => void) => React.ReactNode; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [open]);
-  return (
-    <div className="relative" ref={ref}>
-      {button(() => setOpen((o) => !o))}
-      {open && <div className="absolute right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-line bg-surface-solid shadow-2xl">{children}</div>}
-    </div>
-  );
 }
 
 /** 메뉴·종목·적금을 찾아 이동하는 빠른 검색 */
